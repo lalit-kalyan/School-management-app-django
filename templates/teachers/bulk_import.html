@@ -1,0 +1,37 @@
+{% extends 'base.html' %}
+
+{% block title %}Bulk Import Teachers — EduPulse{% endblock %}
+
+{% block content %}
+<div class="max-w-2xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div class="mb-6">
+        <a href="{% url 'teacher_list' %}" class="text-sm font-medium text-indigo-600 dark:text-indigo-400 hover:underline">← Back to Teachers</a>
+        <h1 class="text-2xl font-bold text-slate-900 dark:text-white mt-1">Bulk Import Teachers</h1>
+    </div>
+
+    {% if messages %}
+        {% for message in messages %}
+            {% if 'error' in message.tags %}
+                <div class="bg-rose-50 dark:bg-rose-950/60 border border-rose-200 dark:border-rose-800 text-rose-700 dark:text-rose-300 p-3 rounded-xl mb-4 text-sm">{{ message }}</div>
+            {% else %}
+                <div class="bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300 p-3 rounded-xl mb-4 text-sm">{{ message }}</div>
+            {% endif %}
+        {% endfor %}
+    {% endif %}
+
+    <div class="bg-white dark:bg-slate-900 p-6 rounded-2xl shadow-sm border border-slate-200/70 dark:border-slate-800">
+        <div class="bg-emerald-50 dark:bg-emerald-950/50 p-4 rounded-xl mb-6 text-sm">
+            <p class="font-semibold text-emerald-900 dark:text-emerald-200 mb-1">Excel Format:</p>
+            <p class="text-emerald-700 dark:text-emerald-300 text-xs">username | first_name | last_name | email | phone | employee_id | qualification | joining_date</p>
+            <p class="text-emerald-600 dark:text-emerald-400 mt-2 text-xs">Default password: <strong>teacher123</strong></p>
+        </div>
+        <form method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+            <input type="file" name="file" accept=".xlsx" required class="mb-4 border border-slate-300 dark:border-slate-700 p-2.5 rounded-xl w-full text-sm">
+            <button type="submit" class="bg-emerald-600 hover:bg-emerald-700 text-white px-6 py-2.5 rounded-xl font-medium transition">
+                Import Teachers
+            </button>
+        </form>
+    </div>
+</div>
+{% endblock %}

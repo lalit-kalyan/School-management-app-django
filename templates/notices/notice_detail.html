@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ notice.title }} — EduPulse{% endblock %}
+
+{% block content %}
+<div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <a href="{% url 'notice_list' %}" class="text-sm font-medium text-indigo-600 dark:text-indigo-400 hover:underline mb-4 inline-block">← Back to Notices</a>
+
+    <div class="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-200/70 dark:border-slate-800 p-6 sm:p-8">
+        <div class="flex justify-between items-start gap-4 mb-4">
+            <h1 class="text-2xl font-bold text-slate-900 dark:text-white">{{ notice.title }}</h1>
+            <span class="text-xs font-semibold bg-indigo-100 dark:bg-indigo-950/60 text-indigo-800 dark:text-indigo-300 px-3 py-1 rounded-full shrink-0">
+                {{ notice.get_target_display }}
+            </span>
+        </div>
+
+        <p class="text-sm text-slate-500 dark:text-slate-400 mb-6">
+            Posted on {{ notice.created_at|date:"d M Y, h:i A" }}
+            {% if notice.created_by %} by {{ notice.created_by.username }}{% endif %}
+        </p>
+
+        <div class="text-slate-700 dark:text-slate-300 leading-relaxed">
+            {{ notice.content|linebreaks }}
+        </div>
+    </div>
+</div>
+{% endblock %}

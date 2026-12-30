@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+
+{% block title %}Fee Payments — EduPulse{% endblock %}
+
+{% block content %}
+<div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+    <div class="flex flex-wrap justify-between items-center gap-4">
+        <div>
+            <a href="{% url 'dashboard' %}" class="text-sm font-medium text-indigo-600 dark:text-indigo-400 hover:underline">← Back to Dashboard</a>
+            <h1 class="text-2xl font-bold text-slate-900 dark:text-white mt-1">Fee Payments</h1>
+        </div>
+        <a href="{% url 'fee_payment_add' %}" class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-xl text-sm font-medium transition shadow-sm">+ Record Payment</a>
+    </div>
+
+    <div class="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-200/70 dark:border-slate-800 overflow-hidden">
+        <div class="overflow-x-auto">
+            <table class="min-w-full divide-y divide-slate-200 dark:divide-slate-800">
+                <thead class="bg-slate-50 dark:bg-slate-800/50">
+                    <tr>
+                        <th class="px-6 py-3 text-left text-xs font-semibold text-slate-500 uppercase">Student</th>
+                        <th class="px-6 py-3 text-left text-xs font-semibold text-slate-500 uppercase">Amount</th>
+                        <th class="px-6 py-3 text-left text-xs font-semibold text-slate-500 uppercase">Date</th>
+                        <th class="px-6 py-3 text-left text-xs font-semibold text-slate-500 uppercase">Receipt No</th>
+                        <th class="px-6 py-3 text-left text-xs font-semibold text-slate-500 uppercase">Status</th>
+                        <th class="px-6 py-3 text-right text-xs font-semibold text-slate-500 uppercase">PDF</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-200 dark:divide-slate-800">
+                    {% for p in payments %}
+                    <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40">
+                        <td class="px-6 py-4 font-medium">{{ p.student.user.get_full_name|default:p.student.user.username }}</td>
+                        <td class="px-6 py-4 font-semibold">Rs. {{ p.amount_paid }}</td>
+                        <td class="px-6 py-4 text-sm">{{ p.payment_date|date:"d M Y" }}</td>
+                        <td class="px-6 py-4 text-sm">{{ p.receipt_number }}</td>
+                        <td class="px-6 py-4">
+                            {% if p.status == 'paid' %}
+                                <span class="px-2.5 py-0.5 text-xs font-medium bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 rounded-full">Paid</span>
+                            {% elif p.status == 'partial' %}
+                                <span class="px-2.5 py-0.5 text-xs font-medium bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 rounded-full">Partial</span>
+                            {% else %}
+                                <span class="px-2.5 py-0.5 text-xs font-medium bg-rose-100 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300 rounded-full">Pending</span>
+                            {% endif %}
+                        </td>
+                        <td class="px-6 py-4 text-right">
+                            <a href="{% url 'fee_receipt' p.pk %}"
+                               class="text-xs font-semibold bg-indigo-600 hover:bg-indigo-700 text-white px-3 py-1.5 rounded-lg transition">
+                                Download
+                            </a>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="6" class="px-6 py-8 text-center text-slate-500">No payments recorded.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

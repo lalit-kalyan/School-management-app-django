@@ -1,0 +1,43 @@
+{% extends 'base.html' %}
+
+{% block title %}My Results — EduPulse{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+    <div>
+        <a href="{% url 'dashboard' %}" class="text-sm font-medium text-indigo-600 dark:text-indigo-400 hover:underline">← Back to Dashboard</a>
+        <h1 class="text-2xl font-bold text-slate-900 dark:text-white mt-1">My Results</h1>
+        <p class="text-sm text-slate-500 dark:text-slate-400">{{ student.user.get_full_name|default:student.user.username }} · {{ student.admission_number }}</p>
+    </div>
+
+    {% if results %}
+        {% for exam_name, marks_list in results.items %}
+        <div class="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-200/70 dark:border-slate-800 overflow-hidden">
+            <div class="bg-gradient-to-r from-indigo-600 to-violet-600 text-white px-6 py-3 font-semibold">{{ exam_name }}</div>
+            <table class="min-w-full divide-y divide-slate-200 dark:divide-slate-800">
+                <thead class="bg-slate-50 dark:bg-slate-800/50">
+                    <tr>
+                        <th class="px-4 py-3 text-left text-xs font-semibold text-slate-500 uppercase">Subject</th>
+                        <th class="px-4 py-3 text-center text-xs font-semibold text-slate-500 uppercase">Marks</th>
+                        <th class="px-4 py-3 text-center text-xs font-semibold text-slate-500 uppercase">Max</th>
+                        <th class="px-4 py-3 text-center text-xs font-semibold text-slate-500 uppercase">%</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-200 dark:divide-slate-800">
+                    {% for m in marks_list %}
+                    <tr>
+                        <td class="px-4 py-3 font-medium">{{ m.exam_schedule.subject.name }}</td>
+                        <td class="px-4 py-3 text-center font-semibold">{{ m.marks_obtained }}</td>
+                        <td class="px-4 py-3 text-center text-slate-500">{{ m.exam_schedule.max_marks }}</td>
+                        <td class="px-4 py-3 text-center text-indigo-600 dark:text-indigo-400 font-semibold">{{ m.percentage|floatformat:1 }}%</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% endfor %}
+    {% else %}
+        <div class="bg-white dark:bg-slate-900 p-8 rounded-2xl shadow-sm text-center text-slate-500">No results available yet.</div>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,131 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ teacher.user.get_full_name|default:teacher.user.username }} — EduPulse{% endblock %}
+
+{% block content %}
+<div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+    <div class="flex flex-wrap justify-between items-center gap-4">
+        <div>
+            <a href="{% url 'dashboard' %}" class="text-sm font-medium text-indigo-600 dark:text-indigo-400 hover:underline">← Back to Dashboard</a>
+            <div class="flex items-center gap-4 mt-3">
+                <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white font-bold text-xl flex items-center justify-center shadow-md shadow-emerald-500/20">
+                    {{ teacher.user.first_name|default:teacher.user.username|slice:":1"|upper }}
+                </div>
+                <div>
+                    <h1 class="text-2xl font-bold text-slate-900 dark:text-white">
+                        {{ teacher.user.get_full_name|default:teacher.user.username }}
+                    </h1>
+                    <p class="text-sm text-slate-500 dark:text-slate-400">Employee ID: {{ teacher.employee_id }}</p>
+                </div>
+            </div>
+        </div>
+        {% if can_edit %}
+            <a href="{% url 'teacher_edit' teacher.pk %}" class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-xl text-sm font-medium transition shadow-sm">
+                Edit Teacher
+            </a>
+        {% endif %}
+    </div>
+
+    <div class="bg-white dark:bg-slate-900 p-6 rounded-2xl shadow-sm border border-slate-200/70 dark:border-slate-800">
+        <h2 class="text-lg font-bold text-slate-900 dark:text-white mb-4">Teacher Details</h2>
+        <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-5 text-sm">
+            <div>
+                <p class="text-slate-500 dark:text-slate-400">Username</p>
+                <p class="font-semibold text-slate-900 dark:text-white mt-0.5">{{ teacher.user.username }}</p>
+            </div>
+            <div>
+                <p class="text-slate-500 dark:text-slate-400">Qualification</p>
+                <p class="font-semibold text-slate-900 dark:text-white mt-0.5">{{ teacher.qualification|default:"-" }}</p>
+            </div>
+            <div>
+                <p class="text-slate-500 dark:text-slate-400">Joining Date</p>
+                <p class="font-semibold text-slate-900 dark:text-white mt-0.5">{{ teacher.joining_date|date:"d M Y" }}</p>
+            </div>
+            <div>
+                <p class="text-slate-500 dark:text-slate-400">Email</p>
+                <p class="font-semibold text-slate-900 dark:text-white mt-0.5">{{ teacher.user.email|default:"-" }}</p>
+            </div>
+            <div>
+                <p class="text-slate-500 dark:text-slate-400">Phone</p>
+                <p class="font-semibold text-slate-900 dark:text-white mt-0.5">{{ teacher.user.phone|default:"-" }}</p>
+            </div>
+            <div>
+                <p class="text-slate-500 dark:text-slate-400">Status</p>
+                <p class="mt-0.5">
+                    {% if teacher.is_active %}
+                        <span class="px-2.5 py-0.5 text-xs font-medium bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 rounded-full">Active</span>
+                    {% else %}
+                        <span class="px-2.5 py-0.5 text-xs font-medium bg-rose-100 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300 rounded-full">Inactive</span>
+                    {% endif %}
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div class="bg-white dark:bg-slate-900 p-6 rounded-2xl shadow-sm border border-slate-200/70 dark:border-slate-800">
+            <h2 class="text-lg font-bold text-slate-900 dark:text-white mb-3">Subjects Taught</h2>
+            <div class="flex flex-wrap gap-2">
+                {% for subj in subjects %}
+                    <span class="bg-violet-50 dark:bg-violet-950/60 text-violet-700 dark:text-violet-300 text-sm font-medium px-3 py-1 rounded-full">
+                        {{ subj.name }}{% if subj.code %} ({{ subj.code }}){% endif %}
+                    </span>
+                {% empty %}
+                    <p class="text-sm text-slate-500">No subjects assigned yet.</p>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="bg-white dark:bg-slate-900 p-6 rounded-2xl shadow-sm border border-slate-200/70 dark:border-slate-800">
+            <h2 class="text-lg font-bold text-slate-900 dark:text-white mb-3">Assigned Classes</h2>
+            <div class="flex flex-wrap gap-2">
+                {% for cls in classes %}
+                    <a href="{% url 'dashboard_class_students' cls.pk %}"
+                       class="bg-indigo-50 dark:bg-indigo-950/60 hover:bg-indigo-100 text-indigo-700 dark:text-indigo-300 text-sm font-medium px-3 py-1 rounded-full transition">
+                        {{ cls.name }} ({{ cls.academic_year.name }})
+                    </a>
+                {% empty %}
+                    <p class="text-sm text-slate-500">No classes assigned yet.</p>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <div class="bg-white dark:bg-slate-900 p-6 rounded-2xl shadow-sm border border-slate-200/70 dark:border-slate-800">
+        <h2 class="text-lg font-bold text-slate-900 dark:text-white mb-4">Teaching Schedule</h2>
+        {% if timetable_entries %}
+            <div class="overflow-x-auto">
+                <table class="min-w-full text-sm">
+                    <thead class="bg-slate-50 dark:bg-slate-800/60">
+                        <tr>
+                            <th class="px-4 py-2 text-left">Day</th>
+                            <th class="px-4 py-2 text-left">Period</th>
+                            <th class="px-4 py-2 text-left">Time</th>
+                            <th class="px-4 py-2 text-left">Class & Section</th>
+                            <th class="px-4 py-2 text-left">Subject</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-200 dark:divide-slate-800">
+                        {% for entry in timetable_entries %}
+                            <tr>
+                                <td class="px-4 py-2.5">{{ entry.get_day_display }}</td>
+                                <td class="px-4 py-2.5">{{ entry.period_number }}</td>
+                                <td class="px-4 py-2.5">{{ entry.start_time|time:"h:i A" }} - {{ entry.end_time|time:"h:i A" }}</td>
+                                <td class="px-4 py-2.5">
+                                    <a href="{% url 'dashboard_class_students' entry.section.class_name.pk %}?section={{ entry.section.pk }}"
+                                       class="text-indigo-600 dark:text-indigo-400 hover:underline font-medium">
+                                        {{ entry.section }}
+                                    </a>
+                                </td>
+                                <td class="px-4 py-2.5">{{ entry.subject.name }}</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <p class="text-sm text-slate-500">No timetable periods assigned yet.</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

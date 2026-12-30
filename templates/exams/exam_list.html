@@ -1,0 +1,72 @@
+{% extends 'base.html' %}
+
+{% block title %}Exams — EduPulse{% endblock %}
+
+{% block content %}
+<div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+    <div class="flex flex-wrap justify-between items-center gap-4">
+        <div>
+            <a href="{% url 'dashboard' %}" class="text-sm font-medium text-indigo-600 dark:text-indigo-400 hover:underline">← Back to Dashboard</a>
+            <h1 class="text-2xl font-bold text-slate-900 dark:text-white mt-1">Exams</h1>
+        </div>
+        <a href="{% url 'exam_add' %}" class="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-xl text-sm font-medium transition shadow-sm">+ Add Exam</a>
+    </div>
+
+    {% if messages %}
+        {% for message in messages %}
+            <div class="bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300 p-3 rounded-xl text-sm">{{ message }}</div>
+        {% endfor %}
+    {% endif %}
+
+    <div class="space-y-4">
+        {% for exam in exams %}
+        <div class="bg-white dark:bg-slate-900 p-6 rounded-2xl shadow-sm border border-slate-200/70 dark:border-slate-800">
+            <div class="flex flex-wrap justify-between items-center gap-4 mb-3">
+                <div>
+                    <h2 class="text-lg font-bold text-slate-900 dark:text-white">{{ exam.name }} ({{ exam.academic_year.name }})</h2>
+                    <p class="text-sm text-slate-500 dark:text-slate-400">{{ exam.start_date|date:"d M Y" }} - {{ exam.end_date|date:"d M Y" }}</p>
+                </div>
+                <div class="flex items-center gap-2">
+                    <a href="{% url 'exam_schedule_add' exam.id %}" class="bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 px-3 py-1.5 rounded-xl text-xs font-semibold hover:bg-indigo-100 transition">+ Add Schedule</a>
+                    <form method="post" action="{% url 'exam_toggle_publish' exam.id %}">
+                        {% csrf_token %}
+                        {% if exam.is_published %}
+                            <button type="submit" class="bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 px-3 py-1.5 rounded-xl text-xs font-semibold hover:bg-emerald-200 transition">Published (Unpublish)</button>
+                        {% else %}
+                            <button type="submit" class="bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 px-3 py-1.5 rounded-xl text-xs font-semibold hover:bg-amber-200 transition">Draft (Publish)</button>
+                        {% endif %}
+                    </form>
+                </div>
+            </div>
+
+            {% if exam.schedules.all %}
+            <table class="min-w-full text-sm border-t border-slate-200 dark:border-slate-800 mt-3">
+                <thead class="bg-slate-50 dark:bg-slate-800/50">
+                    <tr>
+                        <th class="px-3 py-2 text-left">Class</th>
+                        <th class="px-3 py-2 text-left">Subject</th>
+                        <th class="px-3 py-2 text-left">Date</th>
+                        <th class="px-3 py-2 text-center">Max / Pass</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-200 dark:divide-slate-800">
+                    {% for s in exam.schedules.all %}
+                    <tr>
+                        <td class="px-3 py-2">{{ s.class_name.name }}</td>
+                        <td class="px-3 py-2 font-medium">{{ s.subject.name }}</td>
+                        <td class="px-3 py-2">{{ s.exam_date|date:"d M Y" }}</td>
+                        <td class="px-3 py-2 text-center">{{ s.max_marks }} / {{ s.pass_marks }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% else %}
+                <p class="text-sm text-slate-500">No schedules added yet.</p>
+            {% endif %}
+        </div>
+        {% empty %}
+            <div class="bg-white dark:bg-slate-900 p-8 rounded-2xl shadow-sm text-center text-slate-500">No exams created yet.</div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

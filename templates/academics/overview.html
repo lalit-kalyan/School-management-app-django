@@ -1,0 +1,87 @@
+{% extends 'base.html' %}
+
+{% block title %}Academics — EduPulse{% endblock %}
+
+{% block content %}
+<div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+    <div>
+        <a href="{% url 'dashboard' %}" class="text-sm font-medium text-indigo-600 dark:text-indigo-400 hover:underline">← Back to Dashboard</a>
+        <h1 class="text-2xl font-bold text-slate-900 dark:text-white mt-1">Academics Management</h1>
+    </div>
+
+    {% if messages %}
+        {% for message in messages %}
+            <div class="bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300 p-3 rounded-xl text-sm">{{ message }}</div>
+        {% endfor %}
+    {% endif %}
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div class="bg-white dark:bg-slate-900 p-6 rounded-2xl shadow-sm border border-slate-200/70 dark:border-slate-800">
+            <div class="flex justify-between items-center mb-4">
+                <h2 class="text-lg font-bold text-slate-900 dark:text-white">Academic Years</h2>
+                <a href="{% url 'academic_year_add' %}" class="bg-indigo-600 hover:bg-indigo-700 text-white px-3 py-1.5 rounded-xl text-xs font-semibold transition">+ Add Year</a>
+            </div>
+            <ul class="divide-y divide-slate-200 dark:divide-slate-800 text-sm">
+                {% for year in years %}
+                    <li class="py-2.5 flex justify-between items-center">
+                        <span>{{ year.name }} ({{ year.start_date|date:"M Y" }} - {{ year.end_date|date:"M Y" }})</span>
+                        {% if year.is_current %}
+                            <span class="bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 text-xs font-medium px-2.5 py-0.5 rounded-full">Current</span>
+                        {% endif %}
+                    </li>
+                {% empty %}
+                    <li class="py-3 text-slate-500">No academic years added.</li>
+                {% endfor %}
+            </ul>
+        </div>
+
+        <div class="bg-white dark:bg-slate-900 p-6 rounded-2xl shadow-sm border border-slate-200/70 dark:border-slate-800">
+            <div class="flex justify-between items-center mb-4">
+                <h2 class="text-lg font-bold text-slate-900 dark:text-white">Classes</h2>
+                <a href="{% url 'class_add' %}" class="bg-indigo-600 hover:bg-indigo-700 text-white px-3 py-1.5 rounded-xl text-xs font-semibold transition">+ Add Class</a>
+            </div>
+            <ul class="divide-y divide-slate-200 dark:divide-slate-800 text-sm">
+                {% for cls in classes %}
+                    <li class="py-2.5 flex justify-between items-center">
+                        <a href="{% url 'dashboard_class_students' cls.pk %}" class="font-semibold text-indigo-600 dark:text-indigo-400 hover:underline">{{ cls.name }}</a>
+                        <span class="text-slate-500">{{ cls.academic_year.name }}</span>
+                    </li>
+                {% empty %}
+                    <li class="py-3 text-slate-500">No classes added.</li>
+                {% endfor %}
+            </ul>
+        </div>
+
+        <div class="bg-white dark:bg-slate-900 p-6 rounded-2xl shadow-sm border border-slate-200/70 dark:border-slate-800">
+            <div class="flex justify-between items-center mb-4">
+                <h2 class="text-lg font-bold text-slate-900 dark:text-white">Sections</h2>
+                <a href="{% url 'section_add' %}" class="bg-indigo-600 hover:bg-indigo-700 text-white px-3 py-1.5 rounded-xl text-xs font-semibold transition">+ Add Section</a>
+            </div>
+            <ul class="divide-y divide-slate-200 dark:divide-slate-800 text-sm">
+                {% for sec in sections %}
+                    <li class="py-2.5">{{ sec.class_name.name }} - {{ sec.name }}</li>
+                {% empty %}
+                    <li class="py-3 text-slate-500">No sections added.</li>
+                {% endfor %}
+            </ul>
+        </div>
+
+        <div class="bg-white dark:bg-slate-900 p-6 rounded-2xl shadow-sm border border-slate-200/70 dark:border-slate-800">
+            <div class="flex justify-between items-center mb-4">
+                <h2 class="text-lg font-bold text-slate-900 dark:text-white">Subjects</h2>
+                <a href="{% url 'subject_add' %}" class="bg-indigo-600 hover:bg-indigo-700 text-white px-3 py-1.5 rounded-xl text-xs font-semibold transition">+ Add Subject</a>
+            </div>
+            <ul class="divide-y divide-slate-200 dark:divide-slate-800 text-sm">
+                {% for subj in subjects %}
+                    <li class="py-2.5 flex justify-between items-center">
+                        <span class="font-medium">{{ subj.name }}{% if subj.code %} ({{ subj.code }}){% endif %}</span>
+                        <span class="text-slate-500">{{ subj.classes.count }} classes</span>
+                    </li>
+                {% empty %}
+                    <li class="py-3 text-slate-500">No subjects added.</li>
+                {% endfor %}
+            </ul>
+        </div>
+    </div>
+</div>
+{% endblock %}

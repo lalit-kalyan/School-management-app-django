@@ -1,0 +1,92 @@
+{% extends 'base.html' %}
+
+{% block title %}Timetable — EduPulse{% endblock %}
+
+{% block content %}
+<div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+    <div class="flex flex-wrap justify-between items-center gap-4">
+        <div>
+            <a href="{% url 'dashboard' %}" class="text-sm font-medium text-indigo-600 dark:text-indigo-400 hover:underline">← Back to Dashboard</a>
+            <h1 class="text-2xl font-bold text-slate-900 dark:text-white mt-1">Timetable</h1>
+        </div>
+        {% if can_manage %}
+            <a href="{% url 'timetable_add' %}{% if selected_section %}?section={{ selected_section.id }}{% endif %}"
+               class="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-xl text-sm font-medium transition shadow-sm">
+                + Add Entry
+            </a>
+        {% endif %}
+    </div>
+
+    {% if messages %}
+        {% for message in messages %}
+            <div class="bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300 p-3 rounded-xl text-sm">{{ message }}</div>
+        {% endfor %}
+    {% endif %}
+
+    <form method="get" class="bg-white dark:bg-slate-900 p-4 rounded-2xl shadow-sm border border-slate-200/70 dark:border-slate-800">
+        <select name="section" onchange="this.form.submit()" class="border border-slate-300 dark:border-slate-700 p-2.5 rounded-xl w-64 text-sm">
+            <option value="">Select Section</option>
+            {% for section in sections %}
+                <option value="{{ section.id }}" {% if selected_section.id == section.id %}selected{% endif %}>
+                    {{ section }}
+                </option>
+            {% endfor %}
+        </select>
+    </form>
+
+    {% if selected_section %}
+        {% for day, entries in timetable_by_day.items %}
+            {% if entries %}
+            <div class="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-200/70 dark:border-slate-800 overflow-hidden">
+                <div class="bg-gradient-to-r from-indigo-600 to-violet-600 text-white px-6 py-2.5 font-semibold capitalize">{{ day }}</div>
+                <table class="min-w-full divide-y divide-slate-200 dark:divide-slate-800">
+                    <thead class="bg-slate-50 dark:bg-slate-800/50">
+                        <tr>
+                            <th class="px-4 py-2.5 text-left text-xs font-semibold text-slate-500 uppercase">Period</th>
+                            <th class="px-4 py-2.5 text-left text-xs font-semibold text-slate-500 uppercase">Time</th>
+                            <th class="px-4 py-2.5 text-left text-xs font-semibold text-slate-500 uppercase">Subject</th>
+                            <th class="px-4 py-2.5 text-left text-xs font-semibold text-slate-500 uppercase">Teacher</th>
+                            {% if can_manage %}
+                                <th class="px-4 py-2.5 text-right text-xs font-semibold text-slate-500 uppercase">Action</th>
+                            {% endif %}
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-200 dark:divide-slate-800">
+                        {% for t in entries %}
+                        <tr>
+                            <td class="px-4 py-2.5 text-sm">{{ t.period_number }}</td>
+                            <td class="px-4 py-2.5 text-sm">{{ t.start_time|time:"h:i A" }} - {{ t.end_time|time:"h:i A" }}</td>
+                            <td class="px-4 py-2.5 font-medium">{{ t.subject.name }}</td>
+                            <td class="px-4 py-2.5 text-sm">
+                                {% if t.teacher %}
+                                    <a href="{% url 'dashboard_teacher_detail' t.teacher.pk %}" class="text-indigo-600 dark:text-indigo-400 hover:underline">
+                                        {{ t.teacher.user.get_full_name|default:t.teacher.user.username }}
+                                    </a>
+                                {% else %}
+                                    -
+                                {% endif %}
+                            </td>
+                            {% if can_manage %}
+                            <td class="px-4 py-2.5 text-right">
+                                <form method="post" action="{% url 'timetable_delete' t.pk %}" class="inline">
+                                    {% csrf_token %}
+                                    <button type="submit" class="text-rose-600 hover:underline text-sm">Delete</button>
+                                </form>
+                            </td>
+                            {% endif %}
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% endif %}
+        {% endfor %}
+
+        {% if not timetable %}
+            <div class="bg-white dark:bg-slate-900 p-6 rounded-2xl shadow-sm text-slate-500 text-sm">No timetable entries for this section.</div>
+        {% endif %}
+    {% else %}
+        <div class="bg-white dark:bg-slate-900 p-6 rounded-2xl shadow-sm text-slate-500 text-sm">Select a section to view timetable.</div>
+    {% endif %}
+</div>
+{% endblock %}
